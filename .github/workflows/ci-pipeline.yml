@@ -1,5 +1,5 @@
 
-name: Cloud-Native Platform CI
+name: Cloud-Native Platform CI/CD
 
 on:
   push:
@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   validate:
@@ -22,7 +23,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Backend validation
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -33,11 +33,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
 
-      - name: Check backend Python syntax
-        run: |
-          python -m compileall -q backend
+      - name: Check backend syntax
+        run: python -m compileall -q backend
 
-      # Frontend validation
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -62,15 +60,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build backend Docker image
-        run: |
-          docker build -t cloud-native-platform-backend:ci ./backend
+      - name: Build backend image
+        run: docker build -t cloud-native-platform-backend:ci ./backend
 
-      - name: Build frontend Docker image
-        run: |
-          docker build -t cloud-native-platform-frontend:ci ./frontend
+      - name: Build frontend image
+        run: docker build -t cloud-native-platform-frontend:ci ./frontend
 
-      - name: Trivy vulnerability report
+      - name: Scan backend image
         run: |
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
@@ -80,6 +76,8 @@ jobs:
             --exit-code 0 \
             cloud-native-platform-backend:ci
 
+      - name: Scan frontend image
+        run: |
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
             aquasec/trivy:0.76.2 image \
@@ -88,7 +86,7 @@ jobs:
             --exit-code 0 \
             cloud-native-platform-frontend:ci
 
-      - name: Block images with CRITICAL vulnerabilities
+      - name: Check critical vulnerabilities
         run: |
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
@@ -106,20 +104,56 @@ jobs:
             --exit-code 1 \
             cloud-native-platform-frontend:ci
 
+  deploy:
+    name: Push Images and Deploy to EKS
+    needs: docker-security
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
 
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-north-1
 
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
 
+      - name: Build and Push Backend Image
+        run: |
+          REGISTRY=755610386176.dkr.ecr.eu-north-1.amazonaws.com
+          docker build -t $REGISTRY/cloud-native-platform-backend:$GITHUB_SHA ./backend
+          docker push $REGISTRY/cloud-native-platform-backend:$GITHUB_SHA
 
+      - name: Build and Push Frontend Image
+        run: |
+          REGISTRY=755610386176.dkr.ecr.eu-north-1.amazonaws.com
+          docker build -t $REGISTRY/cloud-native-platform-frontend:$GITHUB_SHA ./frontend
+          docker push $REGISTRY/cloud-native-platform-frontend:$GITHUB_SHA
 
-            
+      - name: Configure kubectl
+        run: |
+          aws eks update-kubeconfig \
+            --region eu-north-1 \
+            --name taskflow-eks
 
+      - name: Deploy Backend
+        run: |
+          kubectl set image deployment/backend \
+            backend=755610386176.dkr.ecr.eu-north-1.amazonaws.com/cloud-native-platform-backend:$GITHUB_SHA \
+            -n taskflow
 
-            
-            
+      - name: Deploy Frontend
+        run: |
+          kubectl set image deployment/frontend \
+            frontend=755610386176.dkr.ecr.eu-north-1.amazonaws.com/cloud-native-platform-frontend:$GITHUB_SHA \
+            -n taskflow
 
-
-
-
-
-
+      - name: Verify Deployment
+        run: |
+          kubectl rollout status deployment/backend -n taskflow --timeout=180s
+          kubectl rollout status deployment/frontend -n taskflow --timeout=180s
