@@ -107,7 +107,7 @@ jobs:
   deploy:
     name: Push Images and Deploy to EKS
     needs: docker-security
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
 
     steps:
@@ -126,14 +126,14 @@ jobs:
       - name: Build and Push Backend Image
         run: |
           REGISTRY=755610386176.dkr.ecr.eu-north-1.amazonaws.com
-          docker build -t $REGISTRY/cloud-native-platform-backend:$GITHUB_SHA ./backend
-          docker push $REGISTRY/cloud-native-platform-backend:$GITHUB_SHA
+          docker buildx build --provenance=false --push \
+            -t $REGISTRY/cloud-native-platform-backend:$GITHUB_SHA ./backend
 
       - name: Build and Push Frontend Image
         run: |
           REGISTRY=755610386176.dkr.ecr.eu-north-1.amazonaws.com
-          docker build -t $REGISTRY/cloud-native-platform-frontend:$GITHUB_SHA ./frontend
-          docker push $REGISTRY/cloud-native-platform-frontend:$GITHUB_SHA
+          docker buildx build --provenance=false --push \
+            -t $REGISTRY/cloud-native-platform-frontend:$GITHUB_SHA ./frontend
 
       - name: Configure kubectl
         run: |
