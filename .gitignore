@@ -1,16 +1,36 @@
-.env
-.env.*
+@'
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+terraform.tfvars
+*.auto.tfvars
+
+# Credentials and private keys
+*.pem
+*.key
+.aws/
+
+# Security scan reports
+trivy-report.json
+'@ | Add-Content .gitignore
+
+@'
+
+# Environment files
+**/.env
+**/.env.*
 !.env.example
 
-.venv/
-venv/
-__pycache__/
-*.pyc
-
-node_modules/
-dist/
-
-.pytest_cache/
-.coverage
-
-*.log
+# Python virtual environments and cache
+**/venv/
+**/.venv/
+**/__pycache__/
+'@ | Add-Content .gitignore
