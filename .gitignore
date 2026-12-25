@@ -35,5 +35,6 @@ trivy-report.json
 **/__pycache__/
 '@ | Add-Content .gitignore
 
+# Local backup and disabled configuration
 docker-compose.backup.yml
 infra/terraform/oidc.tf.disabled
