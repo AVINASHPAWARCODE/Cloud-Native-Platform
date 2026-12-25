@@ -117,7 +117,7 @@ The GitHub Actions workflow successfully completed all three jobs:
 - Docker Build and Security Scan
 - Push Images and Deploy to EKS
 
-The screenshot below shows a successful workflow execution.
+The following screenshot shows a successful workflow execution.
 
 ![Successful CI/CD Pipeline](screenshots/ci-cd-pipeline.png)
 
@@ -227,7 +227,7 @@ Successfully built and tested an end-to-end application deployment workflow usin
 
 ## Repository
 
-**GitHub:** https://github.com/AVINASHPAWARCODE/Cloud-Native-Platform
+**GitHub:** [Cloud-Native-Platform](https://github.com/AVINASHPAWARCODE/Cloud-Native-Platform)
 
 ---
 
