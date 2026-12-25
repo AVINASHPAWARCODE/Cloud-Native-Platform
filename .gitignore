@@ -38,3 +38,6 @@ trivy-report.json
 # Local backup and disabled configuration
 docker-compose.backup.yml
 infra/terraform/oidc.tf.disabled
+
+# Local startup automation
+start-project.ps1
