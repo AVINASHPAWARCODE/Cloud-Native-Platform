@@ -32,6 +32,10 @@ I used Docker Compose for local development and Amazon EKS for Kubernetes deploy
 | Security Scanning | Trivy |
 | Version Control | Git, GitHub |
 
+## Application Preview
+
+![TaskFlow Dashboard](screenshots/taskflow-dashboard.png)
+
 ## Application Architecture
 
 The application follows a simple three-tier architecture.
