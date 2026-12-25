@@ -6,7 +6,7 @@ The main objective of this project was to understand how an application moves fr
 
 ## Project Overview
 
-The application, called **TaskFlow**, is a task management application that allows users to create, update and manage tasks.
+The application, called **TaskFlow**, allows users to create, update and manage tasks.
 
 It consists of three main components:
 
@@ -15,10 +15,6 @@ It consists of three main components:
 - **Database:** PostgreSQL for storing task data.
 
 I used Docker Compose to run the application locally and Amazon EKS to deploy the containerized application on Kubernetes.
-
-## Application Preview
-
-![TaskFlow Dashboard](screenshots/taskflow-dashboard.png)
 
 ## Technology Stack
 
@@ -36,6 +32,12 @@ I used Docker Compose to run the application locally and Amazon EKS to deploy th
 | Security Scanning | Trivy |
 | Version Control | Git, GitHub |
 
+## Application Preview
+
+The following screenshot shows the TaskFlow application running locally.
+
+![TaskFlow Dashboard](screenshots/taskflow-dashboard.png)
+
 ## Application Architecture
 
 The application follows a three-tier architecture. Each component has a separate responsibility.
@@ -48,7 +50,7 @@ flowchart TD
 ```
 
 - **Frontend:** Provides the user interface.
-- **Backend:** Processes requests and communicates with the database.
+- **Backend:** Processes API requests and communicates with the database.
 - **Database:** Stores application task data.
 
 ## AWS Infrastructure
@@ -94,18 +96,30 @@ The pipeline contains five main stages:
 ### 4. Push Images to Amazon ECR
 
 - Authenticate with AWS using GitHub OIDC.
-- Push the frontend and backend Docker images to Amazon ECR.
+- Push frontend and backend Docker images to Amazon ECR.
 - Use the Git commit SHA as the image tag.
 
 ### 5. Deploy to Amazon EKS
 
 - Configure kubectl to connect to the EKS cluster.
-- Update the backend and frontend Kubernetes deployments with the new images.
+- Update backend and frontend Kubernetes deployments with the new images.
 - Verify deployment rollout status.
 
 The workflow runs on pushes and pull requests targeting the `main` branch. It can also be started manually using GitHub Actions.
 
 Deployment runs only for pushes to `main` and manual workflow runs on `main`.
+
+## CI/CD Pipeline Execution
+
+The GitHub Actions workflow successfully completed all three jobs:
+
+- Backend and Frontend Validation
+- Docker Build and Security Scan
+- Push Images and Deploy to EKS
+
+The screenshot below shows a successful workflow execution.
+
+![Successful CI/CD Pipeline](screenshots/ci-cd-pipeline.png)
 
 ## Kubernetes Deployment
 
@@ -125,7 +139,7 @@ I also configured:
 - **Readiness probes:** Check whether containers are ready to receive traffic.
 - **Liveness probes:** Check whether containers are healthy.
 - **Resource requests and limits:** Define CPU and memory requirements.
-- **Amazon ECR images:** Pull the application images from the container registry.
+- **Amazon ECR images:** Pull application images from the container registry.
 
 ## Running the Application Locally
 
