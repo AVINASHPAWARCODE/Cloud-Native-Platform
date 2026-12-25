@@ -34,3 +34,6 @@ trivy-report.json
 **/.venv/
 **/__pycache__/
 '@ | Add-Content .gitignore
+
+docker-compose.backup.yml
+infra/terraform/oidc.tf.disabled
